@@ -20,6 +20,7 @@ import base.SpecBase
 import controllers.living_settlor.business.routes as busRoutes
 import controllers.living_settlor.individual.routes as indRoutes
 import controllers.routes.RemoveSettlorYesNoController
+import models.UserAnswers
 import models.pages.FullName
 import models.pages.IndividualOrBusiness.*
 import models.pages.Status.Completed
@@ -28,6 +29,24 @@ import pages.living_settlor.{SettlorIndividualOrBusinessPage, business as bus, i
 import viewmodels.{AddRow, AddToRows}
 
 class AddASettlorViewHelperSpec extends SpecBase {
+
+  private def individualWith(index: Int, alive: Option[Boolean], completed: Boolean): UserAnswers = {
+    val base = emptyUserAnswers
+      .set(SettlorIndividualOrBusinessPage(index), Individual)
+      .success
+      .value
+      .set(ind.SettlorIndividualNamePage(index), individualName)
+      .success
+      .value
+
+    val withAlive = alive.fold(base)(a => base.set(ind.SettlorAliveYesNoPage(index), a).success.value)
+
+    if (completed) {
+      withAlive.set(LivingSettlorStatus(index), Completed).success.value
+    } else {
+      withAlive
+    }
+  }
 
   private val individualName: FullName = FullName("Joe", None, "Bloggs")
   private val businessName: String     = "Business Ltd."
@@ -51,17 +70,9 @@ class AddASettlorViewHelperSpec extends SpecBase {
 
       "individual settlor" when {
 
-        "in progress" in {
+        "in progress with aliveAtRegistration answered" in {
 
-          val userAnswers = emptyUserAnswers
-            .set(SettlorIndividualOrBusinessPage(0), Individual)
-            .success
-            .value
-            .set(ind.SettlorIndividualNamePage(0), individualName)
-            .success
-            .value
-
-          val helper = new AddASettlorViewHelper(userAnswers, fakeDraftId)
+          val helper = new AddASettlorViewHelper(individualWith(0, Some(true), completed = false), fakeDraftId)
 
           helper.rows mustBe AddToRows(
             inProgress = List(
@@ -76,29 +87,43 @@ class AddASettlorViewHelperSpec extends SpecBase {
           )
         }
 
+        "in progress with aliveAtRegistration missing" in {
+
+          val helper = new AddASettlorViewHelper(individualWith(0, None, completed = false), fakeDraftId)
+
+          helper.rows mustBe AddToRows(
+            inProgress = List(
+              AddRow(
+                name = individualName.toString,
+                typeLabel = individualLabel,
+                changeUrl = indRoutes.SettlorAliveYesNoController.onPageLoad(0, fakeDraftId).url,
+                removeUrl = RemoveSettlorYesNoController.onPageLoad(0, fakeDraftId).url
+              )
+            ),
+            complete = Nil
+          )
+        }
+
+        "status is completed but aliveAtRegistration is missing" in {
+
+          val helper = new AddASettlorViewHelper(individualWith(0, None, completed = true), fakeDraftId)
+
+          helper.rows mustBe AddToRows(
+            inProgress = List(
+              AddRow(
+                name = individualName.toString,
+                typeLabel = individualLabel,
+                changeUrl = indRoutes.SettlorAliveYesNoController.onPageLoad(0, fakeDraftId).url,
+                removeUrl = RemoveSettlorYesNoController.onPageLoad(0, fakeDraftId).url
+              )
+            ),
+            complete = Nil
+          )
+        }
+
         "complete" in {
 
-          val userAnswers = emptyUserAnswers
-            .set(SettlorIndividualOrBusinessPage(0), Individual)
-            .success
-            .value
-            .set(ind.SettlorIndividualNamePage(0), individualName)
-            .success
-            .value
-            .set(ind.SettlorIndividualDateOfBirthYesNoPage(0), false)
-            .success
-            .value
-            .set(ind.SettlorIndividualNINOYesNoPage(0), false)
-            .success
-            .value
-            .set(ind.SettlorAddressYesNoPage(0), false)
-            .success
-            .value
-            .set(LivingSettlorStatus(0), Completed)
-            .success
-            .value
-
-          val helper = new AddASettlorViewHelper(userAnswers, fakeDraftId)
+          val helper = new AddASettlorViewHelper(individualWith(0, Some(true), completed = true), fakeDraftId)
 
           helper.rows mustBe AddToRows(
             inProgress = Nil,
@@ -182,10 +207,16 @@ class AddASettlorViewHelperSpec extends SpecBase {
           .set(SettlorIndividualOrBusinessPage(0), Individual)
           .success
           .value
+          .set(ind.SettlorAliveYesNoPage(0), true)
+          .success
+          .value
           .set(ind.SettlorIndividualNamePage(0), individualName)
           .success
           .value
           .set(SettlorIndividualOrBusinessPage(1), Individual)
+          .success
+          .value
+          .set(ind.SettlorAliveYesNoPage(1), true)
           .success
           .value
           .set(ind.SettlorIndividualNamePage(1), individualName)

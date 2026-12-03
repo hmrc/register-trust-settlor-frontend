@@ -124,6 +124,36 @@ class RegistrationProgressSpec extends SpecBase {
 
         result mustBe Some(InProgress)
       }
+
+      "a living settlor is marked completed but aliveAtRegistration is missing" in {
+
+        val userAnswers = emptyUserAnswers
+          .set(SetUpByLivingSettlorYesNoPage, true)
+          .success
+          .value
+          .set(KindOfTrustPage, KindOfTrust.Deed)
+          .success
+          .value
+          .set(SetUpInAdditionToWillTrustYesNoPage, false)
+          .success
+          .value
+          .set(SettlorIndividualOrBusinessPage(0), Individual)
+          .success
+          .value
+          .set(individualPages.SettlorIndividualNamePage(0), name)
+          .success
+          .value
+          .set(LivingSettlorStatus(0), Completed)
+          .success
+          .value
+          .set(AddASettlorPage, NoComplete)
+          .success
+          .value
+
+        val result = registrationProgress.settlorsStatus(userAnswers)
+
+        result mustBe Some(InProgress)
+      }
     }
 
     "return Completed" when {

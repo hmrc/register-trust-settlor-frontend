@@ -34,9 +34,9 @@ import org.scalatest.BeforeAndAfterEach
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import pages.living_settlor.SettlorIndividualOrBusinessPage
 import pages.living_settlor.business.SettlorBusinessNamePage
-import pages.living_settlor.individual.SettlorIndividualNamePage
-import pages.trust_type.KindOfTrustPage
-import pages.{AddASettlorPage, RegistrationProgress}
+import pages.living_settlor.individual.{SettlorAliveYesNoPage, SettlorIndividualNamePage}
+import pages.trust_type.{KindOfTrustPage, SetUpByLivingSettlorYesNoPage}
+import pages.{AddASettlorPage, LivingSettlorStatus, RegistrationProgress}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -206,7 +206,7 @@ class AddASettlorControllerSpec
         def indRow(i: Int) = AddRow(
           indName.toString,
           "Individual Settlor",
-          SettlorIndividualNameController.onPageLoad(i, fakeDraftId).url,
+          SettlorAliveYesNoController.onPageLoad(i, fakeDraftId).url,
           RemoveSettlorYesNoController.onPageLoad(i, fakeDraftId).url
         )
 
@@ -660,6 +660,79 @@ class AddASettlorControllerSpec
 
               application.stop()
             }
+
+          "an individual settlor is marked completed but aliveAtRegistration is missing" in {
+
+            val answers = userAnswersWithSettlorsComplete
+              .set(SetUpByLivingSettlorYesNoPage, true)
+              .success
+              .value
+              .set(SettlorIndividualOrBusinessPage(0), Individual)
+              .success
+              .value
+              .set(SettlorIndividualNamePage(0), FullName("Joe", None, "Bloggs"))
+              .success
+              .value
+              .set(LivingSettlorStatus(0), Completed)
+              .success
+              .value
+
+            val application = applicationBuilder(userAnswers = Some(answers))
+              .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
+              .build()
+
+            val request = FakeRequest(POST, submitAnotherRoute)
+              .withFormUrlEncodedBody(("value", selection.toString))
+
+            val result = route(application, request).value
+
+            status(result) mustEqual SEE_OTHER
+
+            verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(TaskStatus.InProgress))(using
+              any(),
+              any()
+            )
+
+            application.stop()
+          }
+
+          "an individual settlor has both mandatory fields and is completed" in {
+
+            val answers = userAnswersWithSettlorsComplete
+              .set(SetUpByLivingSettlorYesNoPage, true)
+              .success
+              .value
+              .set(SettlorIndividualOrBusinessPage(0), Individual)
+              .success
+              .value
+              .set(SettlorAliveYesNoPage(0), true)
+              .success
+              .value
+              .set(SettlorIndividualNamePage(0), FullName("Joe", None, "Bloggs"))
+              .success
+              .value
+              .set(LivingSettlorStatus(0), Completed)
+              .success
+              .value
+
+            val application = applicationBuilder(userAnswers = Some(answers))
+              .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
+              .build()
+
+            val request = FakeRequest(POST, submitAnotherRoute)
+              .withFormUrlEncodedBody(("value", selection.toString))
+
+            val result = route(application, request).value
+
+            status(result) mustEqual SEE_OTHER
+
+            verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(TaskStatus.Completed))(using
+              any(),
+              any()
+            )
+
+            application.stop()
+          }
         }
       }
 

@@ -52,15 +52,18 @@ class AddASettlorViewHelper(userAnswers: UserAnswers, draftId: String)(using mes
   private def parseToRow(vm: SettlorViewModel, index: Int): Option[AddRow] =
     vm match {
 
-      case SettlorIndividualViewModel(_, name, status) =>
+      case SettlorIndividualViewModel(_, name, alive, status) =>
         Some(
           AddRow(
             name = name.getOrElse(defaultName),
             typeLabel = messages("entity.settlor.individual"),
-            changeUrl = if (status == InProgress) {
-              individualRoutes.SettlorIndividualNameController.onPageLoad(index, draftId).url
-            } else {
-              individualRoutes.SettlorIndividualAnswerController.onPageLoad(index, draftId).url
+            changeUrl = (status, alive) match {
+              case (InProgress, None) =>
+                individualRoutes.SettlorAliveYesNoController.onPageLoad(index, draftId).url
+              case (InProgress, _)    =>
+                individualRoutes.SettlorIndividualNameController.onPageLoad(index, draftId).url
+              case _                  =>
+                individualRoutes.SettlorIndividualAnswerController.onPageLoad(index, draftId).url
             },
             removeUrl = routes.RemoveSettlorYesNoController.onPageLoad(index, draftId).url
           )

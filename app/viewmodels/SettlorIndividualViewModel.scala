@@ -23,6 +23,7 @@ import models.pages.{FullName, IndividualOrBusiness, Status}
 final case class SettlorIndividualViewModel(
   `type`: IndividualOrBusiness,
   name: Option[String],
+  aliveAtRegistration: Option[Boolean],
   override val status: Status
 ) extends SettlorViewModel
 
@@ -34,7 +35,11 @@ object SettlorIndividualViewModel {
   given reads: Reads[SettlorIndividualViewModel] = (
     (__ \ "individualOrBusiness").read[IndividualOrBusiness].filter(_ == Individual) and
       (__ \ "name").readNullable[FullName].map(_.map(_.toString)) and
+      (__ \ "aliveAtRegistration").readNullable[Boolean] and
       (__ \ "status").readWithDefault[Status](InProgress)
-  )(SettlorIndividualViewModel.apply)
+  ) { (individualOrBusiness, name, alive, storedStatus) =>
+    val status = if (name.isDefined && alive.isDefined) storedStatus else InProgress
+    SettlorIndividualViewModel(individualOrBusiness, name, alive, status)
+  }
 
 }
