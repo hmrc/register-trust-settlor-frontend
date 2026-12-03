@@ -40,7 +40,12 @@ class SettlorViewModelSpec extends SpecBase {
             """.stripMargin)
 
             json.validate[SettlorViewModel] mustEqual JsSuccess(
-              SettlorIndividualViewModel(`type` = Individual, name = None, status = InProgress)
+              SettlorIndividualViewModel(
+                `type` = Individual,
+                name = None,
+                aliveAtRegistration = None,
+                status = InProgress
+              )
             )
           }
 
@@ -49,6 +54,7 @@ class SettlorViewModelSpec extends SpecBase {
             val json = Json.parse("""
                 |{
                 | "individualOrBusiness": "individual",
+                | "aliveAtRegistration": true,
                 | "name": {
                 |   "firstName": "Joe",
                 |   "lastName": "Bloggs"
@@ -61,7 +67,55 @@ class SettlorViewModelSpec extends SpecBase {
             """.stripMargin)
 
             json.validate[SettlorViewModel] mustEqual JsSuccess(
-              SettlorIndividualViewModel(`type` = Individual, name = Some("Joe Bloggs"), status = Completed)
+              SettlorIndividualViewModel(
+                `type` = Individual,
+                name = Some("Joe Bloggs"),
+                aliveAtRegistration = Some(true),
+                status = Completed
+              )
+            )
+          }
+
+          "status is completed but aliveAtRegistration is missing" in {
+
+            val json = Json.parse("""
+                |{
+                | "individualOrBusiness": "individual",
+                | "name": {
+                |   "firstName": "Joe",
+                |   "lastName": "Bloggs"
+                | },
+                | "status": "completed"
+                |}
+            """.stripMargin)
+
+            json.validate[SettlorViewModel] mustEqual JsSuccess(
+              SettlorIndividualViewModel(
+                `type` = Individual,
+                name = Some("Joe Bloggs"),
+                aliveAtRegistration = None,
+                status = InProgress
+              )
+            )
+          }
+
+          "status is completed but name is missing" in {
+
+            val json = Json.parse("""
+                |{
+                | "individualOrBusiness": "individual",
+                | "aliveAtRegistration": false,
+                | "status": "completed"
+                |}
+            """.stripMargin)
+
+            json.validate[SettlorViewModel] mustEqual JsSuccess(
+              SettlorIndividualViewModel(
+                `type` = Individual,
+                name = None,
+                aliveAtRegistration = Some(false),
+                status = InProgress
+              )
             )
           }
         }
