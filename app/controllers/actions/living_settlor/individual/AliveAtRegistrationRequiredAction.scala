@@ -25,7 +25,7 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class AliveAtRegistrationRequiredAction(index: Int, draftId: String)(using ec: ExecutionContext)
-  extends ActionFilter[RegistrationDataRequest] {
+    extends ActionFilter[RegistrationDataRequest] {
 
   override protected def executionContext: ExecutionContext = ec
 
@@ -33,10 +33,15 @@ class AliveAtRegistrationRequiredAction(index: Int, draftId: String)(using ec: E
     Future.successful(
       request.userAnswers.get(SettlorAliveYesNoPage(index)) match {
         case None    =>
-          Some(Redirect(controllers.living_settlor.individual.routes.SettlorAliveYesNoController.onPageLoad(index, draftId)))
+          Some(
+            Redirect(
+              controllers.living_settlor.individual.routes.SettlorAliveYesNoController.onPageLoad(index, draftId)
+            )
+          )
         case Some(_) => None
       }
     )
+
 }
 
 class AliveAtRegistrationRequiredActionProvider @Inject() ()(using ec: ExecutionContext) {
