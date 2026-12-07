@@ -50,9 +50,6 @@ final case class UserAnswers(
         }
 
         None
-//      case JsError(errors)     =>
-//        logger.info(s"Tried to read path $path errors: $errors")
-//        None
     }
 
   def set[A](page: Settable[A], value: A)(using writes: Writes[A]): Try[UserAnswers] = {
