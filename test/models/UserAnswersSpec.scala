@@ -18,31 +18,23 @@ package models
 
 import base.SpecBase
 import org.slf4j.LoggerFactory
-import play.api.libs.json.{JsObject, JsPath, Json}
+import play.api.libs.json.{JsNull, JsObject, JsPath, Json}
 import uk.gov.hmrc.play.bootstrap.tools.LogCapturing
-import ch.qos.logback.classic.{Level, Logger => LogbackLogger}
+import ch.qos.logback.classic.{Level, Logger as LogbackLogger}
 
 class UserAnswersSpec extends SpecBase with LogCapturing {
 
   private def userAnswers(data: JsObject) =
-    UserAnswers(
-      draftId = "123",
-      data = data,
-      internalAuthId = "test-auth-id"
-    )
+    UserAnswers(draftId = "123", data = data, internalAuthId = "test-auth-id")
 
-  private val logger =
-    LoggerFactory
-      .getLogger(classOf[UserAnswers])
-      .asInstanceOf[LogbackLogger]
+  private val logger = LoggerFactory.getLogger(classOf[UserAnswers]).asInstanceOf[LogbackLogger]
 
   "UserAnswers" must {
 
     "return Some(value) when the path exists" in {
       val answers = userAnswers(Json.obj("name" -> "Joe"))
 
-      val result =
-        answers.getAtPath[String](JsPath \ "name")
+      val result = answers.getAtPath[String](JsPath \ "name")
 
       result mustBe Some("Joe")
     }
@@ -51,9 +43,7 @@ class UserAnswersSpec extends SpecBase with LogCapturing {
       withCaptureOfLoggingFrom(logger) { logs =>
         val answers = userAnswers(Json.obj())
 
-        val result = answers.getAtPath[String](
-          JsPath \ "name"
-        )
+        val result = answers.getAtPath[String](JsPath \ "name")
 
         result mustBe None
 
@@ -63,21 +53,16 @@ class UserAnswersSpec extends SpecBase with LogCapturing {
     "return None when the path is missing" in {
       val answers = userAnswers(Json.obj())
 
-      val result = answers.getAtPath[String](
-        JsPath \ "name"
-      )
+      val result = answers.getAtPath[String](JsPath \ "name")
 
       result mustBe None
     }
 
     "return None and log a warning when JSON data is invalid" in {
-      val answers = userAnswers(
-        Json.obj("name" -> 123)
-      )
+      val answers = userAnswers(Json.obj("name" -> 123))
 
       withCaptureOfLoggingFrom(logger) { logs =>
-        val result =
-          answers.getAtPath[String](JsPath \ "name")
+        val result = answers.getAtPath[String](JsPath \ "name")
 
         result mustBe None
 
@@ -85,6 +70,18 @@ class UserAnswersSpec extends SpecBase with LogCapturing {
           log.getLevel == Level.WARN &&
           log.getFormattedMessage.contains("Tried to read path")
         } mustBe true
+      }
+    }
+
+    "return None without logging when the value is null" in {
+      val answers = userAnswers(data = Json.obj("name" -> JsNull))
+
+      withCaptureOfLoggingFrom(logger) { logs =>
+        val result = answers.getAtPath[String](JsPath \ "name")
+
+        result mustBe None
+
+        logs.filter(_.getFormattedMessage.contains("Tried to read path")) mustBe empty
       }
     }
   }

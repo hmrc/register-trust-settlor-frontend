@@ -36,19 +36,11 @@ final case class UserAnswers(
     getAtPath(page.path)
 
   def getAtPath[A](path: JsPath)(using rds: Reads[A]): Option[A] =
-    Reads.at(path).reads(data) match {
-      case JsSuccess(value, _) => Some(value)
+    path.readNullable[A].reads(data) match {
+      case JsSuccess(value, _) => value
 
       case JsError(errors) =>
-        val isMissingPath = errors.forall { case (_, validationErrors) =>
-          validationErrors.forall(
-            _.messages.contains("error.path.missing")
-          )
-        }
-        if (!isMissingPath) {
-          logger.warn(s"Tried to read path $path errors: $errors")
-        }
-
+        logger.warn(s"Tried to read path $path errors: $errors")
         None
     }
 
