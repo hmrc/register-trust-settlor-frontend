@@ -21,8 +21,10 @@ import controllers.living_settlor.individual.routes.SettlorIndividualNameControl
 import controllers.routes.*
 import models.UserAnswers
 import models.pages.*
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{reset, times, verify, when}
+import models.pages.Status.Completed
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+import org.mockito.Mockito.{never, reset, times, verify, when}
+import pages.LivingSettlorStatus
 import pages.living_settlor.*
 import pages.living_settlor.individual.*
 import pages.trust_type.*
@@ -50,6 +52,9 @@ class SettlorIndividualAnswerControllerSpec extends SpecBase {
   private lazy val onSubmit: Call = routes.SettlorIndividualAnswerController.onSubmit(index, fakeDraftId)
 
   private val baseAnswers: UserAnswers = emptyUserAnswers
+    .set(SettlorAliveYesNoPage(index), true)
+    .success
+    .value
     .set(SettlorIndividualNamePage(index), settlorName)
     .success
     .value
@@ -222,6 +227,66 @@ class SettlorIndividualAnswerControllerSpec extends SpecBase {
       intercept[RuntimeException] {
         await(result)
       }
+
+      application.stop()
+    }
+
+    "redirect to the settlor alive page for a GET if aliveAtRegistration is missing" in {
+
+      val userAnswers = emptyUserAnswers.set(SettlorIndividualNamePage(index), settlorName).success.value
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+      val request = FakeRequest(GET, settlorIndividualAnswerRoute)
+
+      val result = route(application, request).value
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.SettlorAliveYesNoController.onPageLoad(index, fakeDraftId).url
+
+      application.stop()
+    }
+
+    "redirect to the settlor alive page for a POST if aliveAtRegistration is missing and not mark the settlor completed" in {
+
+      reset(mockCreateDraftRegistrationService)
+
+      val userAnswers = emptyUserAnswers
+        .set(SettlorIndividualOrBusinessPage(index), IndividualOrBusiness.Individual)
+        .success
+        .value
+        .set(SettlorIndividualNamePage(index), settlorName)
+        .success
+        .value
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+      val request = FakeRequest(POST, settlorIndividualAnswerRoute)
+
+      val result = route(application, request).value
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.SettlorAliveYesNoController.onPageLoad(index, fakeDraftId).url
+
+      verify(registrationsRepository, never())
+        .set(eqTo(userAnswers.set(LivingSettlorStatus(index), Completed).success.value))(using any(), any())
+      verify(mockCreateDraftRegistrationService, never()).amendBeneficiariesState(any(), any())(using any())
+
+      application.stop()
+    }
+
+    "redirect to the name page for a GET if aliveAtRegistration is answered but name is missing" in {
+
+      val userAnswers = emptyUserAnswers.set(SettlorAliveYesNoPage(index), true).success.value
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+      val request = FakeRequest(GET, settlorIndividualAnswerRoute)
+
+      val result = route(application, request).value
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual SettlorIndividualNameController.onPageLoad(index, fakeDraftId).url
 
       application.stop()
     }

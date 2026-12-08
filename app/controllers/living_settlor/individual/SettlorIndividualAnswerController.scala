@@ -18,7 +18,9 @@ package controllers.living_settlor.individual
 
 import config.annotations.IndividualSettlor
 import controllers.actions.*
-import controllers.actions.living_settlor.individual.NameRequiredActionProvider
+import controllers.actions.living_settlor.individual.{
+  AliveAtRegistrationRequiredActionProvider, NameRequiredActionProvider
+}
 import models.pages.Status.Completed
 import models.requests.SettlorIndividualNameRequest
 import navigation.Navigator
@@ -45,6 +47,7 @@ class SettlorIndividualAnswerController @Inject() (
   @IndividualSettlor navigator: Navigator,
   actions: Actions,
   requireName: NameRequiredActionProvider,
+  requireAlive: AliveAtRegistrationRequiredActionProvider,
   view: SettlorAnswersView,
   val controllerComponents: MessagesControllerComponents,
   livingSettlorPrintHelper: LivingSettlorPrintHelper,
@@ -53,7 +56,7 @@ class SettlorIndividualAnswerController @Inject() (
     extends FrontendBaseController with I18nSupport with Logging {
 
   private def actions(index: Int, draftId: String): ActionBuilder[SettlorIndividualNameRequest, AnyContent] =
-    actions.authWithData(draftId) andThen requireName(index, draftId)
+    actions.authWithData(draftId) andThen requireAlive(index, draftId) andThen requireName(index, draftId)
 
   def onPageLoad(index: Int, draftId: String): Action[AnyContent] = actions(index, draftId) { implicit request =>
     val messageKeyPrefix = if (request.settlorAliveAtRegistration(index)) None else Some("PastTense")
