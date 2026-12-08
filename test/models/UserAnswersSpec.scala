@@ -18,7 +18,7 @@ package models
 
 import base.SpecBase
 import org.slf4j.LoggerFactory
-import play.api.libs.json.{JsNull, JsObject, JsPath, Json}
+import play.api.libs.json.{JsObject, JsPath, Json, Reads}
 import uk.gov.hmrc.play.bootstrap.tools.LogCapturing
 import ch.qos.logback.classic.{Level, Logger as LogbackLogger}
 
@@ -28,6 +28,10 @@ class UserAnswersSpec extends SpecBase with LogCapturing {
     UserAnswers(draftId = "123", data = data, internalAuthId = "test-auth-id")
 
   private val logger = LoggerFactory.getLogger(classOf[UserAnswers]).asInstanceOf[LogbackLogger]
+
+  private case class Person(firstName: String, lastName: String)
+
+  private given Reads[Person] = Json.reads[Person]
 
   "UserAnswers" must {
 
@@ -50,14 +54,6 @@ class UserAnswersSpec extends SpecBase with LogCapturing {
         logs.filter(_.getFormattedMessage.contains("Tried to read path")) mustBe empty
       }
 
-    "return None when the path is missing" in {
-      val answers = userAnswers(Json.obj())
-
-      val result = answers.getAtPath[String](JsPath \ "name")
-
-      result mustBe None
-    }
-
     "return None and log a warning when JSON data is invalid" in {
       val answers = userAnswers(Json.obj("name" -> 123))
 
@@ -73,15 +69,19 @@ class UserAnswersSpec extends SpecBase with LogCapturing {
       }
     }
 
-    "return None without logging when the value is null" in {
-      val answers = userAnswers(data = Json.obj("name" -> JsNull))
+    "return None and log a warning when a required field is missing inside an existing object" in {
+      val answers = userAnswers(Json.obj("person" -> Json.obj("firstName" -> "Joe")))
 
       withCaptureOfLoggingFrom(logger) { logs =>
-        val result = answers.getAtPath[String](JsPath \ "name")
+        val result = answers.getAtPath[Person](JsPath \ "person")
 
         result mustBe None
 
-        logs.filter(_.getFormattedMessage.contains("Tried to read path")) mustBe empty
+        logs.exists { log =>
+          log.getLevel == Level.WARN &&
+          log.getFormattedMessage.contains("Tried to read path") &&
+          log.getFormattedMessage.contains("error.path.missing")
+        } mustBe true
       }
     }
   }
