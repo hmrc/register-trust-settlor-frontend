@@ -36,10 +36,11 @@ final case class UserAnswers(
     getAtPath(page.path)
 
   def getAtPath[A](path: JsPath)(using rds: Reads[A]): Option[A] =
-    Reads.at(path).reads(data) match {
-      case JsSuccess(value, _) => Some(value)
-      case JsError(errors)     =>
-        logger.info(s"Tried to read path $path errors: $errors")
+    path.readNullable[A].reads(data) match {
+      case JsSuccess(value, _) => value
+
+      case JsError(errors) =>
+        logger.warn(s"Tried to read path $path errors: $errors")
         None
     }
 
