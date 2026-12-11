@@ -37,53 +37,57 @@ class UserAnswersSpec extends SpecBase with LogCapturing {
 
     "return Some(value) when the path exists" in {
       val answers = userAnswers(Json.obj("name" -> "Joe"))
-
-      val result = answers.getAtPath[String](JsPath \ "name")
-
+      val result  = answers.getAtPath[String](JsPath \ "name")
       result mustBe Some("Joe")
     }
 
     "return None without logging when the path is missing" in
       withCaptureOfLoggingFrom(logger) { logs =>
         val answers = userAnswers(Json.obj())
-
-        val result = answers.getAtPath[String](JsPath \ "name")
-
-        result mustBe None
-
+        val result  = answers.getAtPath[String](JsPath \ "name")
+        result                                                            mustBe None
         logs.filter(_.getFormattedMessage.contains("Tried to read path")) mustBe empty
       }
 
     "return None and log a warning when JSON data is invalid" in {
       val answers = userAnswers(Json.obj("name" -> 123))
-
       withCaptureOfLoggingFrom(logger) { logs =>
         val result = answers.getAtPath[String](JsPath \ "name")
-
         result mustBe None
-
-        logs.exists { log =>
-          log.getLevel == Level.WARN &&
-          log.getFormattedMessage.contains("Tried to read path")
-        } mustBe true
-      }
-    }
-
-    "return None and log a warning when a required field is missing inside an existing object" in {
-      val answers = userAnswers(Json.obj("person" -> Json.obj("firstName" -> "Joe")))
-
-      withCaptureOfLoggingFrom(logger) { logs =>
-        val result = answers.getAtPath[Person](JsPath \ "person")
-
-        result mustBe None
-
         logs.exists { log =>
           log.getLevel == Level.WARN &&
           log.getFormattedMessage.contains("Tried to read path") &&
-          log.getFormattedMessage.contains("error.path.missing")
-        } mustBe true
+          log.getFormattedMessage.contains("/name")
+        }      mustBe true
       }
     }
+
+    "return None without logging when a required field is missing inside an existing object" in {
+      val answers = userAnswers(Json.obj("person" -> Json.obj("firstName" -> "Joe")))
+      withCaptureOfLoggingFrom(logger) { logs =>
+        val result = answers.getAtPath[Person](JsPath \ "person")
+        result                                                            mustBe None
+        logs.filter(_.getFormattedMessage.contains("Tried to read path")) mustBe empty
+      }
+    }
+
+    "return None without logging when businessName is missing from an existing settlor" in
+      withCaptureOfLoggingFrom(logger) { logs =>
+        val answers = userAnswers(
+          Json.obj(
+            "settlors" -> Json.obj(
+              "living" -> Json.arr(
+                Json.obj("businessName"         -> "John Smith's Trust"),
+                Json.obj("individualOrBusiness" -> "business")
+              )
+            )
+          )
+        )
+
+        val result = answers.getAtPath[String](JsPath \ "settlors" \ "living" \ 1 \ "businessName")
+        result                                                            mustBe None
+        logs.filter(_.getFormattedMessage.contains("Tried to read path")) mustBe empty
+      }
   }
 
 }
