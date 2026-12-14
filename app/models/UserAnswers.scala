@@ -37,10 +37,10 @@ final case class UserAnswers(
 
   def getAtPath[A](path: JsPath)(using rds: Reads[A]): Option[A] =
     path.readNullable[A].reads(data) match {
-      case JsSuccess(value, _) =>
-        value
+      case JsSuccess(Some(value), _) =>
+        Some(value)
 
-      case JsError(errors) if errors.forall(_._2.forall(_.message == "error.path.missing")) =>
+      case JsSuccess(None, _) =>
         None
 
       case JsError(errors) =>

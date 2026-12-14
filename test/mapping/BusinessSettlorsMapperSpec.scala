@@ -17,9 +17,11 @@
 package mapping
 
 import base.SpecBase
+import models.pages.IndividualOrBusiness.Business
 import models.pages.KindOfBusiness.*
 import models.pages.{InternationalAddress, UKAddress}
 import models.{AddressType, IdentificationOrgType, SettlorCompany, UserAnswers}
+import pages.living_settlor.SettlorIndividualOrBusinessPage
 import pages.living_settlor.business.*
 import pages.living_settlor.business.mld5.{
   CountryOfResidenceInTheUkYesNoPage, CountryOfResidencePage, CountryOfResidenceYesNoPage
@@ -60,6 +62,9 @@ class BusinessSettlorsMapperSpec extends SpecBase {
           "UTR" in {
 
             val userAnswers: UserAnswers = emptyUserAnswers
+              .set(SettlorIndividualOrBusinessPage(index), Business)
+              .success
+              .value
               .set(SettlorBusinessNamePage(index), name)
               .success
               .value
@@ -91,6 +96,9 @@ class BusinessSettlorsMapperSpec extends SpecBase {
           "Country of residence is set to the UK in 5mld mode" in {
 
             val userAnswers: UserAnswers = emptyUserAnswers
+              .set(SettlorIndividualOrBusinessPage(index), Business)
+              .success
+              .value
               .set(SettlorBusinessNamePage(index), name)
               .success
               .value
@@ -131,6 +139,9 @@ class BusinessSettlorsMapperSpec extends SpecBase {
           "Country of residence is set to outside the UK in 5mld mode" in {
 
             val userAnswers: UserAnswers = emptyUserAnswers
+              .set(SettlorIndividualOrBusinessPage(index), Business)
+              .success
+              .value
               .set(SettlorBusinessNamePage(index), name)
               .success
               .value
@@ -171,6 +182,9 @@ class BusinessSettlorsMapperSpec extends SpecBase {
           "UK address" in {
 
             val userAnswers: UserAnswers = emptyUserAnswers
+              .set(SettlorIndividualOrBusinessPage(index), Business)
+              .success
+              .value
               .set(SettlorBusinessNamePage(index), name)
               .success
               .value
@@ -208,6 +222,9 @@ class BusinessSettlorsMapperSpec extends SpecBase {
           "non-UK address" in {
 
             val userAnswers: UserAnswers = emptyUserAnswers
+              .set(SettlorIndividualOrBusinessPage(index), Business)
+              .success
+              .value
               .set(SettlorBusinessNamePage(index), name)
               .success
               .value
@@ -245,6 +262,9 @@ class BusinessSettlorsMapperSpec extends SpecBase {
           "no identification" in {
 
             val userAnswers: UserAnswers = emptyUserAnswers
+              .set(SettlorIndividualOrBusinessPage(index), Business)
+              .success
+              .value
               .set(SettlorBusinessNamePage(index), name)
               .success
               .value
@@ -274,6 +294,9 @@ class BusinessSettlorsMapperSpec extends SpecBase {
           "Investment type and existed less than 2 years" in {
 
             val userAnswers: UserAnswers = emptyUserAnswers
+              .set(SettlorIndividualOrBusinessPage(index), Business)
+              .success
+              .value
               .set(SettlorBusinessNamePage(index), name)
               .success
               .value
@@ -311,6 +334,9 @@ class BusinessSettlorsMapperSpec extends SpecBase {
           "Trading type and existed more than 2 years" in {
 
             val userAnswers: UserAnswers = emptyUserAnswers
+              .set(SettlorIndividualOrBusinessPage(index), Business)
+              .success
+              .value
               .set(SettlorBusinessNamePage(index), name)
               .success
               .value
@@ -352,6 +378,9 @@ class BusinessSettlorsMapperSpec extends SpecBase {
         def name(index: Int) = s"Name $index"
 
         val userAnswers: UserAnswers = emptyUserAnswers
+          .set(SettlorIndividualOrBusinessPage(0), Business)
+          .success
+          .value
           .set(SettlorBusinessNamePage(0), name(0))
           .success
           .value
@@ -359,6 +388,9 @@ class BusinessSettlorsMapperSpec extends SpecBase {
           .success
           .value
           .set(SettlorBusinessAddressYesNoPage(0), false)
+          .success
+          .value
+          .set(SettlorIndividualOrBusinessPage(1), Business)
           .success
           .value
           .set(SettlorBusinessNamePage(1), name(1))

@@ -17,8 +17,10 @@
 package mapping
 
 import base.SpecBase
+import models.pages.IndividualOrBusiness.Individual
 import models.pages.{FullName, InternationalAddress, PassportOrIdCardDetails, UKAddress}
 import models.{AddressType, IdentificationType, PassportType, Settlor, UserAnswers, YesNoDontKnow}
+import pages.living_settlor.SettlorIndividualOrBusinessPage
 import pages.living_settlor.individual.*
 import pages.living_settlor.individual.mld5.*
 
@@ -63,6 +65,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
         "NINO" in {
 
           val userAnswers: UserAnswers = emptyUserAnswers
+            .set(SettlorIndividualOrBusinessPage(index), Individual)
+            .success
+            .value
             .set(SettlorAliveYesNoPage(index), true)
             .success
             .value
@@ -103,6 +108,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
         "UK address and passport" in {
 
           val userAnswers: UserAnswers = emptyUserAnswers
+            .set(SettlorIndividualOrBusinessPage(index), Individual)
+            .success
+            .value
             .set(SettlorAliveYesNoPage(index), true)
             .success
             .value
@@ -155,6 +163,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
         "non-UK address and ID card" in {
 
           val userAnswers: UserAnswers = emptyUserAnswers
+            .set(SettlorIndividualOrBusinessPage(index), Individual)
+            .success
+            .value
             .set(SettlorAliveYesNoPage(index), true)
             .success
             .value
@@ -210,6 +221,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
         "UK address and no passport/ID card" in {
 
           val userAnswers: UserAnswers = emptyUserAnswers
+            .set(SettlorIndividualOrBusinessPage(index), Individual)
+            .success
+            .value
             .set(SettlorAliveYesNoPage(index), true)
             .success
             .value
@@ -262,6 +276,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
         "no identification" in {
 
           val userAnswers: UserAnswers = emptyUserAnswers
+            .set(SettlorIndividualOrBusinessPage(index), Individual)
+            .success
+            .value
             .set(SettlorAliveYesNoPage(index), true)
             .success
             .value
@@ -302,6 +319,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
         def name(index: Int): FullName = FullName("Name", None, s"$index")
 
         val userAnswers: UserAnswers = emptyUserAnswers
+          .set(SettlorIndividualOrBusinessPage(0), Individual)
+          .success
+          .value
           .set(SettlorAliveYesNoPage(index), true)
           .success
           .value
@@ -315,6 +335,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
           .success
           .value
           .set(SettlorAddressYesNoPage(0), false)
+          .success
+          .value
+          .set(SettlorIndividualOrBusinessPage(1), Individual)
           .success
           .value
           .set(SettlorAliveYesNoPage(1), true)
@@ -360,6 +383,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
       "country of nationality and residency unknown" in {
 
         val userAnswers: UserAnswers = emptyUserAnswers
+          .set(SettlorIndividualOrBusinessPage(index), Individual)
+          .success
+          .value
           .set(SettlorAliveYesNoPage(index), true)
           .success
           .value
@@ -403,6 +429,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
       "UK country of nationality and residency" in {
 
         val userAnswers: UserAnswers = emptyUserAnswers
+          .set(SettlorIndividualOrBusinessPage(index), Individual)
+          .success
+          .value
           .set(SettlorAliveYesNoPage(index), true)
           .success
           .value
@@ -452,6 +481,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
       "non-UK country of nationality and residency" in {
 
         val userAnswers: UserAnswers = emptyUserAnswers
+          .set(SettlorIndividualOrBusinessPage(index), Individual)
+          .success
+          .value
           .set(SettlorAliveYesNoPage(index), true)
           .success
           .value
@@ -506,6 +538,9 @@ class IndividualSettlorsMapperSpec extends SpecBase {
 
       "settlor is not alive at the time of registration" in {
         val userAnswers: UserAnswers = emptyUserAnswers
+          .set(SettlorIndividualOrBusinessPage(index), Individual)
+          .success
+          .value
           .set(SettlorAliveYesNoPage(index), false)
           .success
           .value
