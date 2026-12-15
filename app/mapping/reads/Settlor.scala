@@ -16,17 +16,18 @@
 
 package mapping.reads
 
-import play.api.libs.json.Reads
+import models.pages.IndividualOrBusiness
+import models.pages.IndividualOrBusiness.{Business, Individual}
+import play.api.libs.json.{Reads, __}
 
 trait Settlor
 
 object Settlor {
 
   given reads: Reads[Settlor] =
-    IndividualSettlor.reads
-      .map[Settlor](identity)
-      .orElse(
-        BusinessSettlor.reads.map[Settlor](identity)
-      )
+    (__ \ "individualOrBusiness").read[IndividualOrBusiness].flatMap {
+      case Individual => IndividualSettlor.reads.map[Settlor](identity)
+      case Business   => BusinessSettlor.reads.map[Settlor](identity)
+    }
 
 }
